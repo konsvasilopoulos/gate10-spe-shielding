@@ -109,6 +109,7 @@ python analysis/bone_bpe.py               # bone layer and borated PE (ratios to
 python analysis/gle_rule_td.py            # threshold rule on the Tylka & Dietrich Band fits of 59 GLEs (Raukunen et al. 2018)
 python analysis/energy_contrib.py         # primary energies that give the BFO dose and the Al-PE difference
 python analysis/gle_cumulative.py         # event size vs PE benefit; doses summed over all GLEs
+python analysis/blunier_check.py          # Feb 1956 vs Aug 1972 behind Al: where the order changes (cf. Blunier et al. 2026)
 python analysis/make_figures.py; python analysis/make_fig_geometry.py; python analysis/fig_response.py
 ```
 
