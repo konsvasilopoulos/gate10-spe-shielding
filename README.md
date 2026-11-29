@@ -113,6 +113,8 @@ python analysis/blunier_check.py          # Feb 1956 vs Aug 1972 behind Al: wher
 python analysis/rule_residuals.py         # Eq. (4) vs exact transmitted-fluence ratio and vs folded doses (K21 and T&D, 8 materials)
 python analysis/limit_depth.py            # NASA BFO limit for BFO depths 1-11 g/cm2; October 1989 design-reference SPE
 python analysis/size_vs_slope.py          # event size (NM intensity, F30, BFO dose) vs PE benefit; cf. Asvestari et al. 2017
+python analysis/lih_excess.py            # why H behind LiH exceeds water: neutrons > 10 MeV and their secondaries
+python analysis/make_q_table.py           # Q(L(Z,E)) table for the step-by-step dose-equivalent check (run_m6_qstep.sh)
 python analysis/make_figures.py; python analysis/make_fig_geometry.py; python analysis/fig_response.py
 ```
 

@@ -116,6 +116,29 @@ def add_let_actors(sim, mat, nz, dz, cm, mm, MeV):
     filter_particles(sim, a, "rest", LET_REST_EXCLUDE, reject=True)
 
 
+
+# --- Step-by-step dose equivalent (check of the LET-class method; opengate >= 10.1 only) -----
+# Two REActors on the same grid: numerator = sum(Edep * table(Z, E)) and denominator = sum(Edep), for every step
+# of hadrons and ions (Z = 1-10). With the table Q(L(Z, E)) (analysis/make_q_table.py) the ratio is the
+# dose-weighted Q scored step by step; with a table of ones it checks that every accepted step is scored.
+Q_STEP_REJECT = ["e-", "e+", "gamma", "neutron", "pi+", "pi-", "pi0", "mu+", "mu-", "kaon+", "kaon-",
+                 "kaon0L", "kaon0S", "anti_proton", "anti_neutron"]
+
+
+def add_qstep_actors(sim, nz, dz, cm, mm, q_table, ones_table):
+    for name, path in (("qstep_Q", q_table), ("qstep_ones", ones_table)):
+        a = sim.add_actor("REActor", name)
+        a.attached_to = "Water_Phantom"
+        a.size = [1, 1, nz]
+        a.spacing = [DETECTOR_XY * cm, DETECTOR_XY * cm, dz * mm]
+        a.energy_per_nucleon = False
+        a.lookup_table_path = path
+        a.output_filename = f"{name}.mhd"
+        a.user_output.RE_mix.set_write_to_disk(True, item=0)   # numerator   sum(Edep * value)
+        a.user_output.RE_mix.set_write_to_disk(True, item=1)   # denominator sum(Edep)
+        filter_particles(sim, a, name, Q_STEP_REJECT, reject=True)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("material")
@@ -151,6 +174,9 @@ def main():
     ap.add_argument("--slab-xy", type=float, default=SLAB_XY, help="shield slab side length (cm)")
     ap.add_argument("--water-xy", type=float, default=DETECTOR_XY,
                     help="water side length (cm). If > 30, the water is widened and dose is scored in the central 30x30 cm2")
+    ap.add_argument("--q-table", default="",
+                    help="lookup table Q(Z, E) for step-by-step dose equivalent (REActor, opengate >= 10.1)")
+    ap.add_argument("--q-ones", default="tools/q_ones.txt", help="table of ones for the coverage check")
     args = ap.parse_args()
 
     mat = args.material
@@ -298,6 +324,8 @@ def main():
 
     if args.dose_eq:
         add_let_actors(sim, mat, nz, args.dz, cm, mm, MeV)
+    if args.q_table:
+        add_qstep_actors(sim, nz, args.dz, cm, mm, args.q_table, args.q_ones)
 
     sim.run()
 
@@ -311,7 +339,7 @@ def main():
             "source_xy_cm": args.source_xy, "slab_xy_cm": args.slab_xy, "water_xy_cm": args.water_xy,
             "phantom_cm": args.phantom_cm, "dz_mm": args.dz,
             "physics": args.physics, "weights_as_density": True, "seed": args.seed, "cut_mm": args.cut, "split": args.split,
-            "dose_eq": args.dose_eq, "no_neutron_hadronic": args.no_neutron_hadronic, "mt": args.mt,
+            "dose_eq": args.dose_eq, "q_table": args.q_table, "no_neutron_hadronic": args.no_neutron_hadronic, "mt": args.mt,
         }, fo, indent=1)
     print(f"--> Done: {mat} {args.areal} g/cm2 ({thick:.3f} cm), "
           f"group {args.emin}-{args.emax} MeV, Phi = {group_fluence:.3e} cm^-2")
