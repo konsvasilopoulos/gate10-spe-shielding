@@ -112,6 +112,7 @@ python analysis/gle_cumulative.py         # event size vs PE benefit; doses summ
 python analysis/blunier_check.py          # Feb 1956 vs Aug 1972 behind Al: where the order changes (cf. Blunier et al. 2026)
 python analysis/rule_residuals.py         # Eq. (4) vs exact transmitted-fluence ratio and vs folded doses (K21 and T&D, 8 materials)
 python analysis/limit_depth.py            # NASA BFO limit for BFO depths 1-11 g/cm2; October 1989 design-reference SPE
+python analysis/size_vs_slope.py          # event size (NM intensity, F30, BFO dose) vs PE benefit; cf. Asvestari et al. 2017
 python analysis/make_figures.py; python analysis/make_fig_geometry.py; python analysis/fig_response.py
 ```
 

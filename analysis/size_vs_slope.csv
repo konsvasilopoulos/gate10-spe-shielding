@@ -1,0 +1,7 @@
+source,size_measure,n,spearman_size_PE_Al,strong_n,strong_PE_Al_min,strong_PE_Al_median,strong_PE_Al_max,weak_PE_Al_min,weak_PE_Al_median,weak_PE_Al_max
+K21,I,48,0.4,10,0.6,0.74,0.81,0.58,0.69,0.81
+K21,F30,58,-0.32,,,,,,,
+K21,BFO,58,-0.05,,,,,,,
+TD,I,48,0.24,10,0.56,0.7,0.78,0.46,0.66,0.8
+TD,F30,59,-0.52,,,,,,,
+TD,BFO,59,-0.27,,,,,,,
