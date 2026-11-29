@@ -13,8 +13,8 @@ Spectra (OLTARIS input):
            rigidity in GV; the runs were made with J0 given for R in MV, so the results are divided by 1000^gamma1
            (exact, the dose is linear in J0). Equivalent OLTARIS inputs: GLE24 J0 = 1.492e9, R0 = 152 MV,
            g1 = 2.02, g2 = 11.96; GLE25 J0 = 9.920e9, R0 = 39 MV, g1 = 1.53, g2 = 5.07.
-           PE_GLE25 was run with J0 = 3.8595 instead of 3.8595e14 (typing error); its results are scaled by 1e14
-           (checked: the dose at the slab surface differs from the Al and Pb runs by exactly this factor).
+           PE_GLE25: the first run had J0 = 3.8595 instead of 3.8595e14 (typing error); the files here are from the
+           run with the correct J0, which agrees with the rescaled first run within 0.3 % at all depths.
   Tylka89  historical "Sum of October 1989 Tylka Band fits" (protons, 0.01-2500 MeV); the boundary spectrum is
            read from li_flux.dat and folded with the GATE response matrix.
 GATE values: response matrix (analysis/response_matrix.npz) folded with the same spectra, averaged over
@@ -39,7 +39,7 @@ POINTS = [("behind 5 g/cm2", 5, (0, 0.1), 1), ("behind 10 g/cm2", 10, (0, 0.1), 
           ("20 + water 0.3", 20, (0.2, 0.4), 4), ("20 + water 5 (BFO)", 20, (4.5, 5.5), 5),
           ("20 + water 10", 20, (9.5, 10.5), 6), ("20 + water 30", 20, (29.5, 30), 7)]
 SCALE = {"GLE24": 1000 ** 2.02, "GLE25": 1000 ** 1.53}
-EXTRA = {("PE", "GLE25"): 1e-14}
+EXTRA = {}   # PE_GLE25 re-run with the correct J0 (the first run had a typing error and was rescaled by 1e14)
 BAD = 1e30
 
 
