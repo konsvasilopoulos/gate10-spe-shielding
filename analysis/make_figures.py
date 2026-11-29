@@ -105,7 +105,8 @@ SPL = [("kold1956", "Feb 1956 — Koldobskiy", "spe_runs/materials_kold1956"), (
        ("kold1972", "Aug 1972 — Koldobskiy", "spe_runs/materials_kold1972"), ("king1972", "Aug 1972 — King", "spe_runs/materials_king1972"),
        ("kold1989", "Sep–Oct 1989 — Koldobskiy", "spe_runs/materials_kold1989")]
 SPL = [s for s in SPL if os.path.exists(f"{s[2]}/materials_summary.csv")]
-fig, axs = plt.subplots(1, len(SPL), figsize=(W2, 2.6), sharey=True)
+fig, axg = plt.subplots(2, 3, figsize=(W2, 5.4), sharey=True)
+axs = axg.ravel()[:len(SPL)]
 for a, (k, lab, b) in zip(np.atleast_1d(axs), SPL):
     d = {(r["material"], float(r["areal_g_cm2"])): float(r["D_cGy_5_gcm2"]) * 10 * 1.5 for r in csv.DictReader(open(f"{b}/materials_summary.csv"))}
     fo = {r["material"]: [float(r[f"BFO_{t}_mGyEq"]) for t in (5, 10, 20, 30, 40)]
@@ -117,13 +118,18 @@ for a, (k, lab, b) in zip(np.atleast_1d(axs), SPL):
             oc = [r for r in csv.DictReader(open("analysis/nasa_limits_thick.csv"))     # NASA design-reference SPE (matrix)
                   if r["spectrum"] == "kold1989oct" and r["material"] == m][0]
             a.plot([5, 10, 20, 30, 40], [float(oc[f"BFO_{t}_mGyEq"]) for t in (5, 10, 20, 30, 40)], "--", color=c, lw=0.9)
-    a.axhline(250, color="k", ls=":", lw=1); a.set_title(lab.replace(" — ", "\n"), fontsize=7.5); a.set_xticks([5, 10, 20, 30, 40])
+    a.axhline(250, color="k", ls=":", lw=1); a.set_title(lab.replace(" — ", ", "), fontsize=8); a.set_xticks([5, 10, 20, 30, 40])
     log_ticks(a, [2, 5, 10, 20, 50, 100, 250, 500, 1000, 2000]); a.set_ylim(1.5, 2600); a.grid(alpha=0.3)
-    a.set_xlabel("Areal density (g/cm²)"); a.tick_params(axis="x", labelsize=6.5)
-np.atleast_1d(axs)[0].set_ylabel("BFO dose at 5 g/cm² (mGy-Eq)"); np.atleast_1d(axs)[0].legend(frameon=False, loc="lower left")
-np.atleast_1d(axs)[min(1, len(SPL) - 1)].text(16, 300, "NASA 30-day limit", fontsize=6.5)
-if SPL[-1][0] == "kold1989":
-    np.atleast_1d(axs)[-1].text(5.5, 2.2, "dashed: October only\n(GLE 43–45)", fontsize=6.2)
+    a.set_xlabel("Areal density (g/cm²)"); a.tick_params(axis="x", labelsize=7)
+for a in axg[:, 0]: a.set_ylabel("BFO dose at 5 g/cm² (mGy-Eq)")
+for a in axg.ravel()[len(SPL):]: a.axis("off")
+from matplotlib.lines import Line2D
+leg = axg.ravel()[-1]
+hh = [Line2D([], [], color=c, marker=mk, ls="-", lw=1.2, ms=4) for c, mk in (("C0", "o"), ("C7", "s"), ("C3", "^"))] + \
+     [Line2D([], [], color="0.3", ls="--", lw=0.9), Line2D([], [], color="k", ls=":", lw=1)]
+leg.legend(hh, ["PE", "Al", "Pb", "Oct 1989 only (GLE 43–45),\nNASA design-reference SPE", "NASA 30-day BFO limit"],
+           frameon=False, loc="center left", fontsize=8)
+leg.text(0.0, 0.08, "Symbols: direct simulations\nLines: response matrix", transform=leg.transAxes, fontsize=7.5, color="0.25")
 fig.tight_layout(); save(fig, "bfo_vs_limit")
 print("Written: figures/bfo_vs_limit (.png + .pdf)")
 
@@ -185,7 +191,9 @@ print("Written: figures/validation_150MeV, spe_spectra (.png + .pdf)")
 # ---------------- Fig. 5: mechanisms ----------------
 SPC = {"kold1956": ("C0", "o", "Feb 1956 — Koldobskiy"), "kold1972": ("C1", "o", "Aug 1972 — Koldobskiy"),
        "webber1956": ("C0", "^", "Feb 1956 — Webber"), "king1972": ("C1", "^", "Aug 1972 — King")}
-fig, ax = plt.subplots(1, 3, figsize=(W2, 2.8))
+fig = plt.figure(figsize=(W2, 6.2))
+gs = fig.add_gridspec(2, 2, height_ratios=[1.25, 1], width_ratios=[1, 1.15])
+ax = [fig.add_subplot(gs[0, 0]), fig.add_subplot(gs[0, 1]), fig.add_subplot(gs[1, :])]
 av = [r for r in csv.DictReader(open("analysis/analytic_vs_gate.csv")) if r["material"] != "Al"]
 for k, (c, mk, lab) in SPC.items():
     sel = [r for r in av if r["spectrum"] == k]
@@ -198,8 +206,8 @@ log_ticks(ax[0], [0.3, 0.5, 0.7, 1, 1.5, 2, 3]); ax[0].set_xscale("log"); ax[0].
 ax[0].xaxis.set_major_formatter(FormatStrFormatter("%g")); ax[0].xaxis.set_minor_formatter(NullFormatter())
 ax[0].set_xlim(0.27, 3.8); ax[0].set_ylim(0.27, 3.8); ax[0].set_aspect("equal")
 ax[0].set_xlabel("Analytic CSDA model, ratio to Al"); ax[0].set_ylabel("Full simulation, ratio to Al (mean dose)")
-ax[0].text(0.05, 0.80, f"r = {rr:.3f}\n({len(av)} cases)", transform=ax[0].transAxes, fontsize=7)
-ax[0].legend(frameon=False, fontsize=6.5, loc="lower right", handletextpad=0.2, borderaxespad=0.2); ax[0].grid(alpha=0.3)
+ax[0].text(0.05, 0.82, f"r = {rr:.3f}\n({len(av)} cases)", transform=ax[0].transAxes, fontsize=8)
+ax[0].legend(frameon=False, fontsize=7, loc="lower right", handletextpad=0.2, borderaxespad=0.2); ax[0].grid(alpha=0.3)
 # (b) nuclear part of the ratio to Al, 20 g/cm²
 de = [r for r in csv.DictReader(open("analysis/decompose_em_nuclear.csv")) if r["material"] != "Al"]
 mats = ["POLYETHYLENE", "PLEXIGLASS", "Ti", "Fe", "Cu", "Pb"]; xs = np.arange(len(mats)); w = 0.2
@@ -210,7 +218,7 @@ for j, (k, q, hatch, lab) in enumerate((("kold1956", "D", "", "1956, D"), ("kold
     ax[1].bar(xs + (j - 1.5) * w, v, w, color=SPC[k][0], alpha=0.85 if q == "D" else 0.45, hatch=hatch, edgecolor="k", lw=0.4, label=lab)
 ax[1].axhline(0, color="k", lw=0.7); ax[1].set_xticks(xs); ax[1].set_xticklabels([LAB.get(m, m) for m in mats])
 ax[1].set_ylabel("Nuclear part of the ratio to Al\n(full − EM-only), 20 g/cm²"); ax[1].grid(alpha=0.3, axis="y")
-ax[1].set_ylim(-0.075, 0.1); ax[1].legend(frameon=False, fontsize=6.5, ncol=2, loc="upper center", columnspacing=0.8, handlelength=1.4)
+ax[1].set_ylim(-0.075, 0.1); ax[1].legend(frameon=False, fontsize=7, ncol=2, loc="upper center", columnspacing=0.8, handlelength=1.4)
 # (c) contribution of each particle to H − D, Al 20 g/cm², Koldobskiy 1972
 dq = np.genfromtxt("spe_runs/materials_kold1972/Al_20/dose_eq_depth.csv", delimiter=",", names=True)
 z = dq["depth_g_cm2"]; sp = [("proton", "p"), ("alpha", "α"), ("rest", "Z ≥ 3"), ("deuteron", "d"), ("He3", "³He"), ("triton", "t")]
@@ -220,7 +228,8 @@ tot = parts.sum(axis=0); ok = (z > 1.5) & (z < 28.5)
 ax[2].stackplot(z[ok], 100 * parts[:, ok] / tot[ok], labels=[l for _, l in sp],
                 colors=["#d62728", "#2ca02c", "#9467bd", "#8c564b", "#e377c2", "#7f7f7f"], alpha=0.85)
 ax[2].set_xlim(1.5, 28.5); ax[2].set_ylim(0, 100); ax[2].set_xlabel("Depth in water (g/cm²)")
-ax[2].set_ylabel("Share of H − D (%)"); ax[2].legend(frameon=False, fontsize=6.5, loc="upper right", ncol=2)
+ax[2].set_ylabel("Share of H − D (%)")
+ax[2].legend(frameon=False, fontsize=7.5, loc="center left", bbox_to_anchor=(1.01, 0.5), ncol=1, title="Al 20 g/cm²,\nAug 1972 K21", title_fontsize=7)
 for a, t in zip(ax, ("(a)", "(b)", "(c)")): a.text(-0.02, 1.03, t, transform=a.transAxes, fontweight="bold")
 fig.tight_layout(); save(fig, "mechanisms")
 print("Written: figures/mechanisms (.png + .pdf)")
