@@ -156,7 +156,7 @@ To fold your own spectrum, define its integral fluence Φ(>E) in `spectra.py` an
 
 ## Data
 
-The raw dose and LET maps (MetaImage) of all runs are archived on Zenodo: DOI to be added at publication. The phase-space ROOT files are not archived because of their size; the plane fluences derived from them are included in the Zenodo archive.
+The raw dose and LET maps (MetaImage) of all runs are archived on Zenodo: https://doi.org/10.5281/zenodo.24592277. The phase-space ROOT files are not archived because of their size; the plane fluences derived from them are included in the Zenodo archive.
 
 ## How to cite
 
@@ -166,7 +166,7 @@ If you use this code or the response matrix, please cite the article:
 
 and the archived software version:
 
-> K. Vasilopoulos, gate10-spe-shielding (v1.0.0), Zenodo, doi: *to be added at release*.
+> K. Vasilopoulos, K. Chatzipapas, P. Papadimitroulas, Code and simulation output for: The spectral slope of solar particle events sets the effectiveness of shielding materials, Zenodo (2026), doi: 10.5281/zenodo.24592277.
 
 `CITATION.cff` provides the citation in machine-readable form (GitHub: "Cite this repository").
 
