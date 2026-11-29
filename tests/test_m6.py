@@ -21,3 +21,17 @@ def test_lih_excess():
     L, W = r[("king1972", "LITHIUM_HYDRIDE")], r[("king1972", "WATER")]
     ex = (float(L["H_BFO"]) - float(L["D_BFO"])) - (float(W["H_BFO"]) - float(W["D_BFO"]))
     assert abs((float(L["alpha_BFO"]) - float(W["alpha_BFO"])) / ex - 0.56) < 0.02
+
+
+def test_qstep_summary():
+    r = list(csv.DictReader(open("analysis/qstep_summary.csv")))
+    assert len(r) == 18
+    for x in r:
+        assert abs(float(x["coverage"]) - 1) < 1e-3
+        assert 1.0 < float(x["step_over_class"]) < 1.03
+    pe = {x["window"]: x for x in r if x["base"] == "m6_qstep_kold1972" and x["config"] == "POLYETHYLENE_20"}
+    al = {x["window"]: x for x in r if x["base"] == "m6_qstep_kold1972" and x["config"] == "Al_20"}
+    for w in ("skin", "BFO", "mean"):
+        step = float(pe[w]["H_step_cSv"]) / float(al[w]["H_step_cSv"])
+        cls = float(pe[w]["H_class_cSv"]) / float(al[w]["H_class_cSv"])
+        assert abs(step / cls - 1) < 0.007

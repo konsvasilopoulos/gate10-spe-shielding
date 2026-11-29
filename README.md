@@ -115,6 +115,7 @@ python analysis/limit_depth.py            # NASA BFO limit for BFO depths 1-11 g
 python analysis/size_vs_slope.py          # event size (NM intensity, F30, BFO dose) vs PE benefit; cf. Asvestari et al. 2017
 python analysis/lih_excess.py            # why H behind LiH exceeds water: neutrons > 10 MeV and their secondaries
 python analysis/make_q_table.py           # Q(L(Z,E)) table for the step-by-step dose-equivalent check (run_m6_qstep.sh)
+bash run_m6_qstep.sh; python analyze_qstep.py spe_runs/m6_qstep_*   # H step by step (REActor) vs LET classes; production cut (GATE 10.1.1) -> analysis/qstep_summary.csv
 python analysis/make_figures.py; python analysis/make_fig_geometry.py; python analysis/fig_response.py
 ```
 
