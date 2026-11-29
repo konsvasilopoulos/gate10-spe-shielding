@@ -110,6 +110,8 @@ python analysis/gle_rule_td.py            # threshold rule on the Tylka & Dietri
 python analysis/energy_contrib.py         # primary energies that give the BFO dose and the Al-PE difference
 python analysis/gle_cumulative.py         # event size vs PE benefit; doses summed over all GLEs
 python analysis/blunier_check.py          # Feb 1956 vs Aug 1972 behind Al: where the order changes (cf. Blunier et al. 2026)
+python analysis/rule_residuals.py         # Eq. (4) vs exact transmitted-fluence ratio and vs folded doses (K21 and T&D, 8 materials)
+python analysis/limit_depth.py            # NASA BFO limit for BFO depths 1-11 g/cm2; October 1989 design-reference SPE
 python analysis/make_figures.py; python analysis/make_fig_geometry.py; python analysis/fig_response.py
 ```
 

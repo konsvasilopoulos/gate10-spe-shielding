@@ -1,5 +1,5 @@
 """gle_rule_td.py - The threshold rule of gle_rule.py tested on a second, independent set of GLE reconstructions:
-the Band-function fits of Tylka & Dietrich (2009), extended through 2012, for 53 GLEs of 1956-2012
+the Band-function fits of Tylka & Dietrich (2009), extended through 2012, for 59 GLEs of 1956-2012
 (Raukunen et al. 2018, Table 2; analysis/data/tylka_dietrich_band.csv). Where a GLE was analysed as separate
 GLE and energetic-storm-particle (ESP) components, the two are summed into the event-integrated spectrum.
 The rule needs only the slope of the spectrum near the thresholds, so the normalisation convention of J0 does not

@@ -84,7 +84,8 @@ def logflat_integral(E):
 SPECTRA = {"logflat": logflat_integral, "webber1956": webber1956_integral, "king1972": king1972_integral,
            "kold1956": koldobskiy_sum([5]),             # Feb 1956 (GLE 5)
            "kold1972": koldobskiy_sum([24, 25]),        # Aug 1972 (GLE 24 + 25)
-           "kold1989": koldobskiy_sum([42, 43, 44, 45])}  # Sep-Oct 1989 (GLE 42-45)
+           "kold1989": koldobskiy_sum([42, 43, 44, 45]),  # Sep-Oct 1989 (GLE 42-45)
+           "kold1989oct": koldobskiy_sum([43, 44, 45])}   # Oct 1989 only (GLE 43-45): NASA design-reference SPE
 
 
 def spectrum_bins(name="webber1956", emin=10.0, emax=2000.0, nbins=300):

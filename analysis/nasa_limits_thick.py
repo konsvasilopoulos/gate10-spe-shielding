@@ -1,5 +1,6 @@
 """nasa_limits_thick.py - Minimum areal density for BFO < 250 mGy-Eq (NASA 30-day limit) from the response matrix
-at 5, 10, 20, 30 and 40 g/cm2 (logarithmic interpolation), for the 5 spectra and 9 materials. BFO = D(4-6 g/cm2) x RBE 1.5.
+at 5, 10, 20, 30 and 40 g/cm2 (logarithmic interpolation), for the 5 simulated spectra, the October 1989
+events alone (GLE 43-45, the NASA design-reference SPE; matrix only) and 9 materials. BFO = D(4-6 g/cm2) x RBE 1.5.
 Needs response_matrix.npz with the 30/40 g/cm2 shields (response_matrix.py build_thick).
 Writes analysis/nasa_limits_thick.csv."""
 import sys, csv
@@ -8,7 +9,7 @@ sys.path.insert(0, "."); sys.path.insert(0, "analysis")
 import response_matrix as rm
 from spectra import SPECTRA
 T = [5, 10, 20, 30, 40]; LIM = 250.0
-SP = ["kold1956", "webber1956", "kold1972", "king1972", "kold1989"]
+SP = ["kold1956", "webber1956", "kold1972", "king1972", "kold1989", "kold1989oct"]
 def tmin(b):
     b = np.array(b); y = np.log(b); t = np.array(T, float)
     if b[0] <= LIM: return "<=5"

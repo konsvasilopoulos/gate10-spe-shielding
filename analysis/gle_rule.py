@@ -78,27 +78,34 @@ with open("analysis/gle_rule.csv", "w", newline="") as fo:
     w = csv.writer(fo); w.writerow(["event", "material", "areal", "gamma_at_Estar", "rule_ratio", "ratio", "source"]); w.writerows(out)
 # figure
 plt.rcParams.update({"font.size": 8, "axes.titlesize": 8, "xtick.labelsize": 7, "ytick.labelsize": 7, "savefig.bbox": "tight"})
-fig, ax = plt.subplots(1, 2, figsize=(7.48, 3.2), sharey=True)
+fig, axx = plt.subplots(2, 2, figsize=(7.48, 4.7), sharex="col", gridspec_kw={"height_ratios": [2.3, 1]})
+ax, rx = axx[0], axx[1]
 gg = np.linspace(0.5, 6.5, 100)
-for a, t in zip(ax, (5, 20)):
+SIM = (("kold1956", "o"), ("kold1972", "s"), ("kold1989", "D"), ("webber1956", "^"), ("king1972", "v"), ("larc1956", "P"), ("larc1972", "X"))
+for a, b, t in zip(ax, rx, (5, 20)):
     for m, c in (("POLYETHYLENE", "C0"), ("Pb", "C3")):
-        x = [o[3] for o in out if o[1] == m and o[2] == t and o[6] == "fold"]; y = [o[5] for o in out if o[1] == m and o[2] == t and o[6] == "fold"]
-        a.plot(x, y, ".", color=c, alpha=0.45, ms=5)
-        ratio = ETH[(m, t)] / ETH[("Al", t)]; a.plot(gg, ratio ** (-gg), "-", color=c, lw=1, label=f"{'PE' if m.startswith('P') and m != 'Pb' else 'Pb'}: (E_th,m/E_th,Al)^−γ")
-        for k, mk in (("kold1956", "o"), ("kold1972", "s"), ("kold1989", "D"), ("webber1956", "^"), ("king1972", "v"), ("larc1956", "P"), ("larc1972", "X")):
+        sel = [o for o in out if o[1] == m and o[2] == t and o[6] == "fold"]
+        a.plot([o[3] for o in sel], [o[5] for o in sel], ".", color=c, alpha=0.45, ms=5)
+        b.plot([o[3] for o in sel], [o[5] / o[4] for o in sel], ".", color=c, alpha=0.45, ms=5)
+        ratio = ETH[(m, t)] / ETH[("Al", t)]; a.plot(gg, ratio ** (-gg), "-", color=c, lw=1)
+        for k, mk in SIM:
             pts = [o for o in out if o[0] == k and o[1] == m and o[2] == t]
-            if pts: a.plot(pts[0][3], pts[0][5], mk, mfc="white", mec="k", ms=6, zorder=5)
+            if pts:
+                a.plot(pts[0][3], pts[0][5], mk, mfc="white", mec="k", ms=6, zorder=5)
+                b.plot(pts[0][3], pts[0][5] / pts[0][4], mk, mfc="white", mec="k", ms=5, zorder=5)
     a.set_yscale("log"); a.yaxis.set_major_locator(FixedLocator([0.3, 0.5, 0.7, 1, 1.5, 2, 3, 4])); a.yaxis.set_major_formatter(FormatStrFormatter("%g"))
     a.yaxis.set_minor_locator(NullLocator()); a.set_ylim(0.27, 4.2); a.set_xlim(0.4, 6.5); a.axhline(1, color="0.5", lw=0.6); a.grid(alpha=0.3)
-    ea = ETH[("Al", t)]; a.set_xlabel(f"Integral spectral index γ near E_th (≈{ea:.0f} MeV)"); a.set_title(f"{t} g/cm² shield")
-ax[0].set_ylabel("Mean dose relative to Al")
+    a.set_title(f"{t} g/cm² shield")
+    b.axhline(1, color="0.3", lw=0.8); b.axhspan(0.95, 1.05, color="0.9", zorder=0); b.set_ylim(0.68, 1.22); b.grid(alpha=0.3)
+    b.set_xlabel(r"Integral spectral index $\gamma$ at $E^*=(E_\mathrm{th}^{m}\,E_\mathrm{th}^\mathrm{Al})^{1/2}$")
+ax[0].set_ylabel("Mean dose relative to Al"); rx[0].set_ylabel("Folded / rule")
 from matplotlib.lines import Line2D
 h = [Line2D([], [], ls="", marker=".", color="0.4", ms=7), Line2D([], [], color="0.3", lw=1)] + \
-    [Line2D([], [], ls="", marker=mk, mfc="white", mec="k") for mk in ("o", "s", "D", "^", "v", "P", "X")]
-ax[1].legend(h, ["58 GLEs (folded)", "threshold rule", "Feb 1956 K.", "Aug 1972 K.", "Sep–Oct 1989 K.", "Webber 1956", "King 1972", "Feb 1956 LaRC", "Aug 1972 LaRC"],
+    [Line2D([], [], ls="", marker=mk, mfc="white", mec="k") for _, mk in SIM]
+ax[1].legend(h, ["58 GLEs (folded)", "Eq. (4)", "Feb 1956 K.", "Aug 1972 K.", "Sep–Oct 1989 K.", "Webber 1956", "King 1972", "Feb 1956 LaRC", "Aug 1972 LaRC"],
              frameon=False, fontsize=7, loc="center right")
 ax[0].text(0.5, 0.31, "PE (blue), Pb (red)", fontsize=7)
-for a, t in zip(ax, ("(a)", "(b)")): a.text(0.02, 0.93, t, transform=a.transAxes, fontweight="bold")
+for a, t in zip(list(ax) + list(rx), ("(a)", "(b)", "(c)", "(d)")): a.text(0.02, 0.88 if a in rx else 0.93, t, transform=a.transAxes, fontweight="bold")
 fig.tight_layout()
 for e in ("png", "pdf"): fig.savefig(f"figures/gle_rule.{e}", dpi=300)
 print("Written: analysis/gle_rule.csv, figures/gle_rule.png/.pdf")

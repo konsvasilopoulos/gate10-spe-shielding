@@ -74,7 +74,8 @@ def test_nasa_limit_table():
     with open("analysis/nasa_limits_thick.csv") as f:
         stored = {(r["spectrum"], r["material"]): r for r in csv.DictReader(f)}
     for sp, m, expected in (("kold1989", "Al", "23.8"), ("kold1989", "POLYETHYLENE", "17.6"), ("kold1956", "Al", "19.8"),
-                            ("webber1956", "POLYETHYLENE", "<=5")):
+                            ("webber1956", "POLYETHYLENE", "<=5"), ("kold1989oct", "Al", "18.3"),
+                            ("kold1989oct", "POLYETHYLENE", "13.6")):
         bfo = [1.5 * 10 * rm.fold(SPECTRA[sp], m, t, "D", "BFO") for t in AREALS]
         assert nl.tmin(bfo) == expected == stored[(sp, m)]["min_areal_g_cm2"]
         assert np.allclose(bfo, [float(stored[(sp, m)][f"BFO_{t}_mGyEq"]) for t in AREALS], rtol=2e-3, atol=0.06)

@@ -113,11 +113,17 @@ for a, (k, lab, b) in zip(np.atleast_1d(axs), SPL):
     for m, c, mk in (("POLYETHYLENE", "C0", "o"), ("Al", "C7", "s"), ("Pb", "C3", "^")):
         a.plot([5, 10, 20, 30, 40], fo[m], "-", color=c, lw=1.2)                     # response matrix 5-40
         a.plot(AR, [d[(m, t)] for t in AR], mk, color=c, ms=4, label=LAB.get(m, m))  # direct simulations
+        if k == "kold1989":                                                           # October events alone (GLE 43-45),
+            oc = [r for r in csv.DictReader(open("analysis/nasa_limits_thick.csv"))     # NASA design-reference SPE (matrix)
+                  if r["spectrum"] == "kold1989oct" and r["material"] == m][0]
+            a.plot([5, 10, 20, 30, 40], [float(oc[f"BFO_{t}_mGyEq"]) for t in (5, 10, 20, 30, 40)], "--", color=c, lw=0.9)
     a.axhline(250, color="k", ls=":", lw=1); a.set_title(lab.replace(" — ", "\n"), fontsize=7.5); a.set_xticks([5, 10, 20, 30, 40])
     log_ticks(a, [2, 5, 10, 20, 50, 100, 250, 500, 1000, 2000]); a.set_ylim(1.5, 2600); a.grid(alpha=0.3)
     a.set_xlabel("Areal density (g/cm²)"); a.tick_params(axis="x", labelsize=6.5)
 np.atleast_1d(axs)[0].set_ylabel("BFO dose at 5 g/cm² (mGy-Eq)"); np.atleast_1d(axs)[0].legend(frameon=False, loc="lower left")
 np.atleast_1d(axs)[min(1, len(SPL) - 1)].text(16, 300, "NASA 30-day limit", fontsize=6.5)
+if SPL[-1][0] == "kold1989":
+    np.atleast_1d(axs)[-1].text(5.5, 2.2, "dashed: October only\n(GLE 43–45)", fontsize=6.2)
 fig.tight_layout(); save(fig, "bfo_vs_limit")
 print("Written: figures/bfo_vs_limit (.png + .pdf)")
 
