@@ -161,6 +161,9 @@ def main():
     ap.add_argument("--particle", default="proton", choices=["proton", "alpha"],
                     help="source particle. For alpha, --emin/--emax and the spectrum are per nucleon (MeV/n); the group "
                          "fluence is the proton fluence at the same MeV/n (He/H = 1, scaled afterwards)")
+    ap.add_argument("--dump-physics", action="store_true",
+                    help="print the EM parameters, the EM and hadronic model tables and the process lists of e-, "
+                         "proton and neutron to the log (to check what a physics list contains)")
     ap.add_argument("--no-neutron-hadronic", action="store_true",
                     help="inactivate all hadronic processes of neutrons (elastic, inelastic, capture): neutrons leave "
                          "without depositing energy -> dose without the neutron contribution")
@@ -216,6 +219,17 @@ def main():
         sim.g4_commands_after_init.append("/process/inactivate Hadronic neutron")
         sim.g4_commands_after_init.append("/particle/select neutron")      # for the log: neutron processes
         sim.g4_commands_after_init.append("/particle/process/dump")        # and whether they are active
+
+    if args.dump_physics:
+        try:                                   # Geant4 output to the log (otherwise opengate keeps it quiet)
+            sim.g4_verbose = True
+            sim.g4_verbose_level = 1
+        except Exception as e:
+            print(f"[dump-physics] could not set g4_verbose: {e}")
+        # physics tables (and their printout) are built at the first beamOn, so these can follow /run/initialize
+        sim.g4_commands_after_init += ["/process/em/verbose 1", "/process/had/verbose 1", "/process/em/printParameters"]
+        for p in ("e-", "proton", "neutron"):
+            sim.g4_commands_after_init += [f"/particle/select {p}", "/particle/process/dump"]
 
     world = sim.world
     tan_t = float(np.tan(np.radians(args.theta_deg)))
