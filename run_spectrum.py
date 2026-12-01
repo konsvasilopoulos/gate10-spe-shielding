@@ -226,8 +226,10 @@ def main():
             sim.g4_verbose_level = 1
         except Exception as e:
             print(f"[dump-physics] could not set g4_verbose: {e}")
-        # physics tables (and their printout) are built at the first beamOn, so these can follow /run/initialize
-        sim.g4_commands_after_init += ["/process/em/verbose 1", "/process/had/verbose 1", "/process/em/printParameters"]
+        # The EM model tables and the hadronic process summary are printed when the physics tables are built
+        # (first beamOn); the hadronic verbose level is 1 by default (/process/had/verbose is refused after
+        # /run/initialize, so it is not set here).
+        sim.g4_commands_after_init += ["/process/em/verbose 1", "/process/em/printParameters"]
         for p in ("e-", "proton", "neutron"):
             sim.g4_commands_after_init += [f"/particle/select {p}", "/particle/process/dump"]
 
