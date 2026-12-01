@@ -1,6 +1,6 @@
 """benchmark_physics.py - NASA benchmark (Webber 1956, 20 g/cm2 Al + 30 g/cm2 water; Heinbockel et al., NASA/TP-2009-215560):
 D and H of GATE with QGSP_BIC_EMZ (spe_runs/webber1956_Al20_wide_H) and with a second physics list (argument) against
-HZETRN, HETC-HEDS (corrected H) and FLUKA at 0, 5, ..., 30 g/cm2 of water.
+HZETRN, HETC-HEDS (corrected H) and FLUKA at 0, 5, ..., 30 g/cm2 of water (GATE: mean over +-1 g/cm2).
 For each list: GATE / code at each depth, the RMS deviation from FLUKA and from the mean of the three codes, and whether
 GATE lies inside the spread of the codes. Code-to-code comparison: it shows which list is closer to the other codes,
 not which is closer to measurement.
@@ -9,17 +9,19 @@ Usage (from the repository root):  python analysis/benchmark_physics.py spe_runs
 import os, sys, csv
 import numpy as np
 
-REF_RUN = ("QGSP_BIC_EMZ", "spe_runs/webber1956_Al20_wide_H")
+REF_RUN = ("QGSP_BIC_EMZ", os.environ.get("REF_RUN", "spe_runs/webber1956_Al20_wide_H"))
 BENCH = "benchmark/nasa_tp2009_215560_digitized.csv"
 CODES = {"D": ("dose_HZETRN_cGy", "dose_HETC_cGy", "dose_FLUKA_cGy"),
          "H": ("H_HZETRN_cSv", "H_HETC_corr_cSv", "H_FLUKA_cSv")}
 
 
 def at_depths(base, zref):
+    """Mean over +-1 g/cm2 around each benchmark depth (0-0.3 g/cm2 at the surface): a single 1 mm voxel of H is
+    noisy at depth (rare high-LET fragments)."""
     a = np.genfromtxt(os.path.join(base, "dose_eq_depth.csv"), delimiter=",", names=True)
     z = a["depth_g_cm2"]
-    idx = [int(np.argmin(np.abs(z - max(zr, z[0])))) for zr in zref]   # depth 0 -> first voxel (0-1 mm)
-    return {"D": a["D_cGy"][idx], "H": a["H_cSv"][idx]}
+    sel = [(z < 0.3) if zr == 0 else ((z >= zr - 1) & (z <= zr + 1)) for zr in zref]
+    return {"D": np.array([a["D_cGy"][s].mean() for s in sel]), "H": np.array([a["H_cSv"][s].mean() for s in sel])}
 
 
 def main():
