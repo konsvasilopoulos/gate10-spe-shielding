@@ -198,7 +198,7 @@ def cmd_fit():
     # NASA limit
     out.append("\nNASA 30-day BFO limit: areal density R_m(E_lim) against the response matrix")
     tab = {(r["spectrum"], r["material"]): r["min_areal_g_cm2"] for r in csv.DictReader(open("analysis/nasa_limits_thick.csv"))}
-    for sp in ("kold1956", "webber1956", "kold1972", "king1972", "kold1989", "kold1989oct"):
+    for sp in [x for x in ("kold1956", "webber1956", "kold1972", "king1972", "kold1989", "kold1989oct") if x in SPECTRA]:
         El = e_lim(c["BFO"], SPECTRA[sp])
         out.append(f"  {sp:<12} E_lim {El:5.0f} MeV, Phi(>E_lim) {float(SPECTRA[sp](El)):.2e} cm^-2:  " +
                    "  ".join(f"{m[:4]} {csda_range(m, El):4.1f}/{tab.get((sp, m), '?')}" for m in MATS))
@@ -270,7 +270,7 @@ def cmd_blind():
                 if tl and El: d[m].append(csda_range(m, El) - tl)
         out.append("NASA limit, GLE spectra with the limit inside 5-40 g/cm2 (method - matrix, g/cm2): " +
                    ", ".join(f"{m} {np.median(v):+.1f} [{min(v):+.1f},{max(v):+.1f}] n={len(v)}" for m, v in d.items() if v))
-        for sp in ("kold1956", "kold1972", "kold1989oct"):
+        for sp in [x for x in ("kold1956", "kold1972", "kold1989oct", "kold1989") if x in SPECTRA]:
             F = SPECTRA[sp]; El = e_lim(c["BFO"], F)
             Db = {(sp, m, t): (rm.fold(F, m, t, "D", "BFO"), 0.0) for m in mats for t in AREALS}
             out.append(f"  {sp:<12} E_lim {El:4.0f} MeV: " + "  ".join(f"{m} {csda_range(m, El):.1f}/{t_limit_folded(Db, sp, m)}" for m in mats))
