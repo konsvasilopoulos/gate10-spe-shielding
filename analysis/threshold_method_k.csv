@@ -1,0 +1,3 @@
+window,a,b,c,note
+BFO,-0.410021,4.083399,-26.435921,"k = exp(a ln^2 E + b ln E + c), E in MeV, k in cGy cm2"
+mean,-0.252710,2.722311,-24.065199,"k = exp(a ln^2 E + b ln E + c), E in MeV, k in cGy cm2"
