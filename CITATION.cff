@@ -4,7 +4,7 @@ title: "gate10-spe-shielding: GATE 10 simulations of solar particle event shield
 authors:
   - family-names: Vasilopoulos
     given-names: Konstantinos
-    affiliation: "University of Patras, Greece"
+    affiliation: "3DMI Research Group, Department of Medical Physics, School of Medicine, University of Patras, 26504 Rion, Greece"
     orcid: "https://orcid.org/0009-0001-7245-1404"
 version: "1.0.0"
 license: MIT
@@ -15,6 +15,7 @@ preferred-citation:
   authors:
     - family-names: Vasilopoulos
       given-names: Konstantinos
+      affiliation: "3DMI Research Group, Department of Medical Physics, School of Medicine, University of Patras, 26504 Rion, Greece"
       orcid: "https://orcid.org/0009-0001-7245-1404"
     - family-names: Chatzipapas
       given-names: Konstantinos
@@ -23,6 +24,9 @@ preferred-citation:
       given-names: Panagiotis
       affiliation: "Medical Informatics and Biomedical Imaging Laboratory, Faculty of Medicine, University of Thessaly, 41500 Larissa, Greece"
       orcid: "https://orcid.org/0000-0002-5981-6149"
+    - family-names: Kagadis
+      given-names: George C.
+      affiliation: "3DMI Research Group, Department of Medical Physics, School of Medicine, University of Patras, 26504 Rion, Greece"
   journal: "Life Sciences in Space Research"
   year: 2026
   notes: "Manuscript in preparation"
